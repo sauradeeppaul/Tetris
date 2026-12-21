@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 from shapes import *
 from dimensions import *
@@ -26,7 +27,7 @@ pygame.font.init()
 
 def create_grid(locked_positions={}):
     # Setting color to black
-    grid = [[PLAYZONE_COLOR for _ in range(PLAYZONE_WIDTH/BLOCK_SIZE)] for _ in range(PLAYZONE_HEIGHT/BLOCK_SIZE)]
+    grid = [[PLAYZONE_COLOR for _ in range(PLAYZONE_WIDTH // BLOCK_SIZE)] for _ in range(PLAYZONE_HEIGHT // BLOCK_SIZE)]
 
     # Setting locked blocks
     # TODO: Check if this works
@@ -57,7 +58,7 @@ def convert_shape_format(piece):
 
 
 def valid_space(piece, grid):
-    valid_pos = [[(j, i) for j in range(PLAYZONE_WIDTH/BLOCK_SIZE) if grid[i][j] == PLAYZONE_COLOR] for i in range(PLAYZONE_HEIGHT/BLOCK_SIZE)]
+    valid_pos = [[(j, i) for j in range(PLAYZONE_WIDTH // BLOCK_SIZE) if grid[i][j] == PLAYZONE_COLOR] for i in range(PLAYZONE_HEIGHT // BLOCK_SIZE)]
     valid_pos = [j for sub in valid_pos for j in sub]
 
     converted_piece = convert_shape_format(piece)
@@ -125,7 +126,7 @@ def draw_next_shape(piece, surface):
     text = font.render(TEXT_NEXT_SHAPE, 1, TITLE_COLOR)
 
     X = TOP_LEFT_X + PLAYZONE_WIDTH
-    Y = TOP_LEFT_Y + PLAYZONE_HEIGHT/2
+    Y = TOP_LEFT_Y + PLAYZONE_HEIGHT // 2
 
     orientation = piece.shape[piece.rotation % len(piece.shape)]
 
@@ -145,13 +146,13 @@ def draw_window(surface, grid, score=0):
     font = pygame.font.SysFont(TEXT_GAME_FONT, 60)
     title = font.render(TEXT_GAME_NAME, 1, TITLE_COLOR)
 
-    surface.blit(title, (TOP_LEFT_X + (PLAYZONE_WIDTH - title.get_width())/2, TITLE_PADDING_Y))
+    surface.blit(title, (TOP_LEFT_X + (PLAYZONE_WIDTH - title.get_width()) // 2, TITLE_PADDING_Y))
 
     font = pygame.font.SysFont(TEXT_GAME_FONT, 30)
     text = font.render(TEXT_SCORE + str(score), 1, TITLE_COLOR)
 
     X = TOP_LEFT_X + PLAYZONE_WIDTH
-    Y = TOP_LEFT_Y + PLAYZONE_HEIGHT / 2
+    Y = TOP_LEFT_Y + PLAYZONE_HEIGHT // 2
 
     surface.blit(text, (X + 10, Y + 80))
 
@@ -167,7 +168,7 @@ def draw_window(surface, grid, score=0):
     draw_grid(surface, grid)
 
 
-def main(surface):
+async def main(surface):
     locked_positions = {}
     grid = create_grid(locked_positions)
 
@@ -247,12 +248,14 @@ def main(surface):
         if check_lost(locked_positions):
             run = False
 
+        await asyncio.sleep(0)
+
     pygame.display.quit()
 
-def main_menu(win):
-    main(win)
+async def main_menu(win):
+    await main(win)
 
 
 win = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 pygame.display.set_caption(TEXT_GAME_NAME)
-main_menu(win)
+asyncio.run(main_menu(win))
